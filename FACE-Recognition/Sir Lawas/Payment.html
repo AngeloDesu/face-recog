@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TalaBukas — Payment Module</title>
+<style>
+:root{--teal:#0f6161;--light:#eaf7f7;--card:#ffffff;--muted:#7c8a8a}
+*{box-sizing:border-box;font-family:Inter, Arial, sans-serif}
+body{margin:0;display:flex;min-height:100vh;background:linear-gradient(90deg,#fff 0%, #f6f9fb 100%)}
+/* left panel with loan image */
+.left-panel{width:320px;background:#063a3a;color:#fff;padding:28px 20px;background-image:url('/mnt/data/LOAN.jpg');background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.left-panel .back{font-size:28px;opacity:.9;margin-bottom:18px;cursor:pointer}
+.left-panel h1{font-family:'Holtwood One SC', serif;margin:0 0 8px;font-size:28px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.left-panel p{margin:0;opacity:.95}
+/* main content */
+.main{flex:1;padding:28px 40px}
+.header{display:flex;align-items:center;gap:16px}
+.logo-icon{width:56px;height:56px;border-radius:28px;background:#0b4b4b;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.title{font-family:'Gentium Book Basic', serif;font-size:30px}
+.controls{margin-left:auto;display:flex;gap:10px;align-items:center}
+.search{display:flex;align-items:center;background:var(--light);padding:6px;border-radius:28px;border:1px solid rgba(0,0,0,.08)}
+.search input{border:0;background:transparent;outline:none;padding:8px 10px;width:320px}
+.icon-btn{background:#0b4b4b;color:#fff;border:0;padding:8px 12px;border-radius:18px;cursor:pointer}
+.add-btn{background:#0b4b4b;color:#fff;border:0;padding:10px 14px;border-radius:18px;cursor:pointer}
+.table-card{margin-top:20px;background:linear-gradient(180deg,#eaf7f7, #dff3f3);border-radius:18px;padding:14px;border:1px solid rgba(11,75,75,.12);box-shadow:0 6px 20px rgba(11,75,75,.06);height:64vh;overflow:auto}
+.member-table, .loan-table{width:100%;border-collapse:collapse}
+.member-table thead th, .loan-table thead th{background:var(--teal);color:#fff;padding:12px 10px;text-align:left;border-top-left-radius:10px}
+.member-table th, .member-table td, .loan-table th, .loan-table td{padding:12px 10px;border-bottom:1px solid rgba(0,0,0,.04);font-size:14px}
+.member-table tbody tr, .loan-table tbody tr{cursor:default}
+.link-like{color:var(--teal);text-decoration:underline;cursor:pointer}
+.small-btn{background:#fff;border:1px solid rgba(0,0,0,.06);padding:6px 10px;border-radius:8px;cursor:pointer}
+.status-pill{padding:6px 10px;border-radius:999px;font-weight:600;font-size:13px}
+.status-pending{background:#fff7e6;color:#7a5900;border:1px solid rgba(0,0,0,.04)}
+.status-overdue{background:#ffecec;color:#9b2b2b}
+.status-paid{background:#e9fff1;color:#166b3d;border:1px solid rgba(0,0,0,.04)}
+.pay-btn{background:transparent;border:0;cursor:pointer;font-size:18px}
+.pay-btn[aria-disabled="true"]{opacity:.35;cursor:not-allowed}
+.small-icon{font-size:14px;margin-left:6px}
+
+/* payment form area */
+.form-page{display:none}
+.form-container{max-width:760px;margin:10px auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.form-row label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.form-row input, .form-row select, .form-row textarea{width:100%;padding:8px;border:1px solid #d7e7e7;border-radius:6px}
+.summary-box{background:#f7fdfc;border:1px solid rgba(11,75,75,.06);padding:12px;border-radius:8px}
+.submit-row{display:flex;justify-content:flex-end;margin-top:12px;gap:8px}
+.btn{padding:10px 14px;border-radius:10px;border:0;cursor:pointer}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.ghost{background:transparent;border:1px solid #cfe6e6}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60}
+.modal .card{background:#fff;padding:16px;border-radius:8px;max-width:720px;max-height:80vh;overflow:auto}
+.close-x{background:#eee;border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.pay-icon{font-weight:700;color:#0b4b4b}
+
+/* responsive */
+@media (max-width:980px){.left-panel{display:none}.main{padding:18px}.search input{width:160px}}
+</style>
+</head>
+<body>
+<div class="left-panel">
+    <div class="back" id="backToDashboard">←</div>
+    <h1>TALABUKAS</h1>
+    <p>Financial Cooperatives</p>
+</div>
+
+<div class="main">
+    <div class="header">
+        <div class="logo-icon">TB</div>
+        <div class="title">TalaBukas — Payments</div>
+        <div class="controls">
+            <div class="search" title="Search loans">
+                <input id="paymentSearchInput" placeholder="Search by loan id, name, amount..." />
+                <button id="paymentSearchBtn" class="icon-btn">🔍</button>
+            </div>
+
+            <select id="statusFilter" class="small-btn" title="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="overdue">Overdue</option>
+                <option value="paid">Paid</option>
+            </select>
+
+            <button id="paymentSortBtn" class="small-btn">Sort</button>
+        </div>
+    </div>
+
+    <!-- PAYMENT LIST -->
+    <div class="table-card" id="paymentListCard">
+        <table class="loan-table" aria-label="Loans for payment">
+            <thead>
+                <tr>
+                    <th>Loan ID</th>
+                    <th>Last Name</th>
+                    <th>First Name</th>
+                    <th>Loan Amount</th>
+                    <th>Status</th>
+                    <th>Monthly Amort.</th>
+                    <th>Due Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="paymentTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- PAYMENT FORM PAGE -->
+    <div class="form-page" id="paymentFormPage">
+        <div class="form-container">
+            <h2 id="payFormTitle">Process Payment</h2>
+            <form id="paymentForm">
+                <div class="form-grid">
+                    <div class="form-row"><label>Loan ID</label><input name="loanId" id="payLoanId" readonly></div>
+                    <div class="form-row"><label>Member</label><input id="payMember" readonly></div>
+                    <div class="form-row"><label>Loan Amount (Principal)</label><input id="payPrincipal" readonly></div>
+                    <div class="form-row"><label>Monthly Amortization</label><input id="payMonthly" readonly></div>
+                    <div class="form-row"><label>Due Date</label><input id="payDueDate" readonly></div>
+                    <div class="form-row"><label>Payment Date</label><input type="date" id="payDate" required></div>
+
+                    <div class="form-row full">
+                        <label>Late interest (if overdue)</label>
+                        <div class="summary-box" id="lateInterestSummary">No late interest.</div>
+                    </div>
+
+                    <div class="form-row full">
+                        <label>Grand Total to Pay</label>
+                        <input id="payGrandTotal" readonly />
+                    </div>
+
+                    <div class="form-row full" style="display:flex;justify-content:flex-end;gap:8px">
+                        <button type="button" id="cancelPayment" class="btn">Cancel</button>
+                        <button type="submit" class="btn primary">Confirm Payment</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<!-- payment confirmation modal -->
+<div class="modal" id="paymentModal" role="dialog" aria-hidden="true">
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <strong id="paymentModalTitle">Confirm Payment</strong>
+            <div class="close-x" id="closePaymentModal">✕</div>
+        </div>
+        <div id="paymentModalBody"></div>
+    </div>
+</div>
+
+<script>
+// Local storage keys (shared with loan module)
+const MEMBERS_KEY = 'talabukas_members_v1';
+const LOANS_KEY = 'talabukas_loans_v1';
+
+// Data containers
+let members = JSON.parse(localStorage.getItem(MEMBERS_KEY) || '[]');
+let loans = JSON.parse(localStorage.getItem(LOANS_KEY) || '[]');
+
+// UI refs
+const paymentTableBody = document.getElementById('paymentTableBody');
+const paymentSearchInput = document.getElementById('paymentSearchInput');
+const paymentSortBtn = document.getElementById('paymentSortBtn');
+const statusFilter = document.getElementById('statusFilter');
+const paymentListCard = document.getElementById('paymentListCard');
+
+const paymentFormPage = document.getElementById('paymentFormPage');
+const paymentForm = document.getElementById('paymentForm');
+const payLoanId = document.getElementById('payLoanId');
+const payMember = document.getElementById('payMember');
+const payPrincipal = document.getElementById('payPrincipal');
+const payMonthly = document.getElementById('payMonthly');
+const payDueDate = document.getElementById('payDueDate');
+const payDate = document.getElementById('payDate');
+const lateInterestSummary = document.getElementById('lateInterestSummary');
+const payGrandTotal = document.getElementById('payGrandTotal');
+const cancelPayment = document.getElementById('cancelPayment');
+
+const paymentModal = document.getElementById('paymentModal');
+const paymentModalBody = document.getElementById('paymentModalBody');
+const paymentModalTitle = document.getElementById('paymentModalTitle');
+const closePaymentModal = document.getElementById('closePaymentModal');
+const backToDashboard = document.getElementById('backToDashboard');
+
+// utilities
+function saveLoans(){ localStorage.setItem(LOANS_KEY, JSON.stringify(loans)); }
+function saveMembers(){ localStorage.setItem(MEMBERS_KEY, JSON.stringify(members)); }
+function computeDefaultDueDate(startDateStr, termMonths){
+    if(!startDateStr) return '';
+    const base = new Date(startDateStr + 'T00:00:00');
+    if(isNaN(base)) return '';
+    base.setMonth(base.getMonth() + (termMonths || 1));
+    const yyyy = base.getFullYear();
+    const mm = String(base.getMonth() + 1).padStart(2,'0');
+    const dd = String(base.getDate()).padStart(2,'0');
+    return `${yyyy}-${mm}-${dd}`;
+}
+function normalizeLoan(loan){
+    const amount = Number(loan.amount || 0);
+    const term = Number(loan.paymentTerm || 0);
+    const rate = Number(loan.interestRate || 0);
+    if(!loan.total || !loan.monthly){
+        const total = amount * (1 + (rate/100) * (term/12));
+        const monthly = term ? total / (term || 1) : total;
+        loan.total = Number(total.toFixed(2));
+        loan.monthly = Number(monthly.toFixed(2));
+    }
+    if(!loan.dateApplied){
+        loan.dateApplied = new Date().toISOString().slice(0,10);
+    }
+    loan.dueDate = loan.dueDate || loan.datePayment || computeDefaultDueDate(loan.dateApplied, term);
+    return loan;
+}
+function computeDueDate(loan){
+    return loan.dueDate || loan.datePayment || computeDefaultDueDate(loan.dateApplied, loan.paymentTerm);
+}
+
+// compute status for a loan
+function computeLoanStatus(loan){
+    if(loan.paid) return 'paid';
+    const dueStr = computeDueDate(loan);
+    if(!dueStr) return 'pending';
+    const today = new Date();
+    const due = new Date(dueStr + 'T23:59:59');
+    if(today > due) return 'overdue';
+    return 'pending';
+}
+
+// days difference (whole days) between two dates (dateA - dateB)
+function daysBetween(dateA, dateB){
+    const ms = (new Date(dateA).setHours(0,0,0,0) - new Date(dateB).setHours(0,0,0,0));
+    return Math.floor(ms / (1000 * 60 * 60 * 24));
+}
+
+// render table
+function renderPaymentTable(list){
+    paymentTableBody.innerHTML = '';
+    if(!list.length){
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="8" style="text-align:center;color:var(--muted)">No current loans found.</td>`;
+        paymentTableBody.appendChild(tr);
+        return;
+    }
+    list.forEach(l => {
+        const loanData = normalizeLoan(l);
+        const status = computeLoanStatus(loanData);
+        const tr = document.createElement('tr');
+        let statusHtml = '';
+        if(status === 'paid') statusHtml = `<span class="status-pill status-paid">Paid</span>`;
+        else if(status === 'overdue') statusHtml = `<span class="status-pill status-overdue">Overdue</span>`;
+        else statusHtml = `<span class="status-pill status-pending">Pending</span>`;
+
+        // due date compute
+        const dueStr = computeDueDate(loanData) || '-';
+        tr.innerHTML = `
+            <td><span class="link-like">${loanData.loanId}</span></td>
+            <td>${escapeHtml(loanData.lastName || '')}</td>
+            <td>${escapeHtml(loanData.firstName || '')}</td>
+            <td>₱ ${Number(loanData.amount || 0).toLocaleString(undefined, {maximumFractionDigits:2})}</td>
+            <td>${statusHtml}</td>
+            <td>₱ ${Number(loanData.monthly || 0).toLocaleString(undefined, {maximumFractionDigits:2})}</td>
+            <td>${dueStr}</td>
+            <td style="text-align:right">
+                <button class="pay-btn" title="Process payment" data-loanid="${loanData.loanId}" ${loanData.paid ? 'aria-disabled="true"' : ''}>💳</button>
+            </td>
+        `;
+        paymentTableBody.appendChild(tr);
+    });
+}
+
+// escape helper
+function escapeHtml(s){ return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+// initial load
+function init(){
+    members = JSON.parse(localStorage.getItem(MEMBERS_KEY) || '[]');
+    loans = JSON.parse(localStorage.getItem(LOANS_KEY) || '[]').map(normalizeLoan);
+    saveLoans();
+
+    renderPaymentTable(loans);
+}
+init();
+
+// search input
+paymentSearchInput.addEventListener('input', ()=> {
+    const q = paymentSearchInput.value.trim().toLowerCase();
+    filterAndRender(q, statusFilter.value);
+});
+document.getElementById('paymentSearchBtn').addEventListener('click', ()=> {
+    filterAndRender(paymentSearchInput.value.trim().toLowerCase(), statusFilter.value);
+});
+
+// status filter
+statusFilter.addEventListener('change', ()=> {
+    filterAndRender(paymentSearchInput.value.trim().toLowerCase(), statusFilter.value);
+});
+
+function filterAndRender(query, status){
+    query = query || '';
+    let filtered = loans.slice();
+    if(status && status !== 'all'){
+        filtered = filtered.filter(l => computeLoanStatus(l) === status);
+    }
+    if(query){
+        filtered = filtered.filter(l => {
+            return [l.loanId, l.lastName, l.firstName, String(l.amount)].join(' ').toLowerCase().includes(query);
+        });
+    }
+    renderPaymentTable(filtered);
+}
+
+// sort toggle
+let sortAsc = true;
+paymentSortBtn.addEventListener('click', ()=>{
+    loans.sort((a,b)=>{
+        const da = new Date(a.dateApplied || 0);
+        const db = new Date(b.dateApplied || 0);
+        return (da - db) * (sortAsc ? 1 : -1);
+    });
+    sortAsc = !sortAsc;
+    saveLoans();
+    filterAndRender(paymentSearchInput.value.trim().toLowerCase(), statusFilter.value);
+});
+
+// delegate click on pay buttons
+paymentTableBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pay-btn');
+    if(!btn) return;
+    const loanId = btn.dataset.loanid;
+    const loan = loans.find(x => x.loanId === loanId);
+    if(!loan) return;
+    if(loan.paid){
+        alert('This loan is already marked as paid.');
+        return;
+    }
+    openPaymentForm(loan);
+});
+
+// open payment form
+let currentLoanForPayment = null;
+function openPaymentForm(loan){
+    currentLoanForPayment = normalizeLoan(loan);
+    // populate fields
+    payLoanId.value = loan.loanId;
+    const memLabel = `${loan.lastName || ''}, ${loan.firstName || ''} (${loan.memberId || ''})`;
+    payMember.value = memLabel;
+    payPrincipal.value = `₱ ${Number(loan.total || loan.amount || 0).toLocaleString(undefined, {maximumFractionDigits:2})}`;
+    payMonthly.value = `₱ ${Number(loan.monthly || 0).toLocaleString(undefined, {maximumFractionDigits:2})}`;
+    const due = computeDueDate(loan) || '';
+    payDueDate.value = due;
+    // default payment date to today
+    const today = new Date().toISOString().slice(0,10);
+    payDate.value = today;
+
+    updateLateInterestSummary(); // compute initial late interest and grand total
+
+    paymentListCard.style.display = 'none';
+    paymentFormPage.style.display = 'block';
+}
+
+// update late interest summary and grand total when payment date changes
+payDate.addEventListener('change', updateLateInterestSummary);
+function updateLateInterestSummary(){
+    if(!currentLoanForPayment) return;
+    // compute due, principal total (loan.total), monthly
+    const dueStr = computeDueDate(currentLoanForPayment);
+    const principalTotal = Number(currentLoanForPayment.total || currentLoanForPayment.amount || 0);
+    const monthly = Number(currentLoanForPayment.monthly || 0);
+    const paymentDateStr = payDate.value || new Date().toISOString().slice(0,10);
+    // if overdue -> days late
+    let text = 'No late interest.';
+    let interest = 0;
+    if(dueStr){
+        const due = new Date(dueStr + 'T00:00:00');
+        const payD = new Date(paymentDateStr + 'T00:00:00');
+        if(payD > due){
+            const daysLate = daysBetween(payD, due);
+            // 10% per day of the principal total (as per instruction). This is very heavy — keep per spec.
+            interest = principalTotal * 0.10 * daysLate;
+            text = `${daysLate} day(s) late — Late interest @ 10%/day = ₱ ${interest.toFixed(2)}`;
+        }
+    }
+    lateInterestSummary.innerText = text;
+    const grand = principalTotal + interest;
+    payGrandTotal.value = `₱ ${grand.toFixed(2)}`;
+}
+
+// cancel payment
+cancelPayment.addEventListener('click', ()=>{
+    currentLoanForPayment = null;
+    paymentForm.reset();
+    paymentFormPage.style.display = 'none';
+    paymentListCard.style.display = 'block';
+});
+
+// payment form submit
+paymentForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if(!currentLoanForPayment){
+        alert('No loan selected to pay.');
+        return;
+    }
+    // compute amounts again
+    const paymentDateStr = payDate.value || new Date().toISOString().slice(0,10);
+    const dueStr = computeDueDate(currentLoanForPayment);
+    const principalTotal = Number(currentLoanForPayment.total || currentLoanForPayment.amount || 0);
+    let interest = 0;
+    if(dueStr){
+        const due = new Date(dueStr + 'T00:00:00');
+        const payD = new Date(paymentDateStr + 'T00:00:00');
+        if(payD > due){
+            const daysLate = daysBetween(payD, due);
+            interest = principalTotal * 0.10 * daysLate;
+        }
+    }
+    const grandTotal = principalTotal + interest;
+
+    // show confirmation modal with breakdown
+    paymentModalTitle.innerText = 'Confirm Payment — ' + currentLoanForPayment.loanId;
+    paymentModalBody.innerHTML = `
+        <div style="display:grid;gap:8px">
+            <div><strong>Member</strong><div>${escapeHtml(currentLoanForPayment.lastName)}, ${escapeHtml(currentLoanForPayment.firstName)} (${escapeHtml(currentLoanForPayment.memberId || '')})</div></div>
+            <div><strong>Principal Total</strong><div>₱ ${principalTotal.toFixed(2)}</div></div>
+            <div><strong>Late Interest</strong><div>₱ ${interest.toFixed(2)}</div></div>
+            <div><strong>Grand Total</strong><div>₱ ${grandTotal.toFixed(2)}</div></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+                <button id="modalCancelBtn" class="btn">Cancel</button>
+                <button id="modalConfirmBtn" class="btn primary">Confirm Payment</button>
+            </div>
+        </div>
+    `;
+    paymentModal.style.display = 'flex';
+    paymentModal.setAttribute('aria-hidden','false');
+
+    // handlers for modal buttons
+    document.getElementById('modalCancelBtn').addEventListener('click', () => {
+        paymentModal.style.display = 'none'; paymentModal.setAttribute('aria-hidden','true');
+    });
+
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+        // mark loan as paid & store payment record
+        currentLoanForPayment.paid = true;
+        currentLoanForPayment.paidOn = paymentDateStr;
+        currentLoanForPayment.paidAmount = Number(grandTotal.toFixed(2));
+        currentLoanForPayment.paidInterest = Number(interest.toFixed(2));
+        // persist
+        const idx = loans.findIndex(x => x.loanId === currentLoanForPayment.loanId);
+        if(idx > -1) loans[idx] = currentLoanForPayment;
+        saveLoans();
+        // close modal & form, go back to list and refresh
+        paymentModal.style.display = 'none'; paymentModal.setAttribute('aria-hidden','true');
+        currentLoanForPayment = null;
+        paymentForm.reset();
+        paymentFormPage.style.display = 'none';
+        paymentListCard.style.display = 'block';
+        filterAndRender(paymentSearchInput.value.trim().toLowerCase(), statusFilter.value);
+        alert('Payment recorded. Loan marked as PAID.');
+    });
+});
+
+// modal close
+closePaymentModal.addEventListener('click', ()=> { paymentModal.style.display='none'; paymentModal.setAttribute('aria-hidden','true'); });
+paymentModal.addEventListener('click', (e)=> { if(e.target === paymentModal) { paymentModal.style.display='none'; paymentModal.setAttribute('aria-hidden','true'); } });
+
+// navigation back placeholder
+backToDashboard.addEventListener('click', ()=> {
+    alert('Back to dashboard — implement navigation to your dashboard page if needed.');
+});
+
+// expose helper for debugging
+window.paymentModuleReload = () => { loans = JSON.parse(localStorage.getItem(LOANS_KEY) || '[]'); init(); };
+
+</script>
+</body>
+</html>

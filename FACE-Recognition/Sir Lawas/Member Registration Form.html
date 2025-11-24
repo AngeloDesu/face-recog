@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TalaBukas — Members</title>
+<style>
+:root{--teal:#0f6161;--light:#eaf7f7;--card:#ffffff;--muted:#7c8a8a}
+*{box-sizing:border-box;font-family:Inter, Arial, sans-serif}
+body{margin:0;display:flex;min-height:100vh;background:linear-gradient(90deg,#fff 0%, #f6f9fb 100%)}
+/* left panel with logo image (uses uploaded MEMBER image) */
+.left-panel{width:320px;background:#063a3a;color:#fff;padding:28px 20px;background-image:url('/mnt/data/MEMBERS.jpg');background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.left-panel .back{font-size:28px;opacity:.9;margin-bottom:18px}
+.left-panel h1{font-family:'Holtwood One SC', serif;margin:0 0 8px;font-size:28px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.left-panel p{margin:0;opacity:.95}
+/* main content */
+.main{flex:1;padding:28px 40px}
+.header{display:flex;align-items:center;gap:16px}
+.logo-icon{width:56px;height:56px;border-radius:28px;background:#0b4b4b;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.title{font-family:'Gentium Book Basic', serif;font-size:30px}
+.controls{margin-left:auto;display:flex;gap:10px;align-items:center}
+.search{display:flex;align-items:center;background:var(--light);padding:6px;border-radius:28px;border:1px solid rgba(0,0,0,.08)}
+.search input{border:0;background:transparent;outline:none;padding:8px 10px;width:360px}
+.icon-btn{background:#0b4b4b;color:#fff;border:0;padding:8px 12px;border-radius:18px;cursor:pointer}
+.add-btn{background:#0b4b4b;color:#fff;border:0;padding:10px 14px;border-radius:18px;cursor:pointer}
+.table-card{margin-top:20px;background:linear-gradient(180deg,#eaf7f7, #dff3f3);border-radius:18px;padding:14px;border:1px solid rgba(11,75,75,.12);box-shadow:0 6px 20px rgba(11,75,75,.06);height:64vh;overflow:auto}
+.member-table{width:100%;border-collapse:collapse}
+.member-table thead th{background:var(--teal);color:#fff;padding:12px 10px;text-align:left;border-top-left-radius:10px}
+.member-table th, .member-table td{padding:12px 10px;border-bottom:1px solid rgba(0,0,0,.04);font-size:14px}
+.member-table tbody tr{cursor:pointer}
+.link-like{color:var(--teal);text-decoration:underline;cursor:pointer}
+.small-btn{background:#fff;border:1px solid rgba(0,0,0,.06);padding:6px 10px;border-radius:8px;cursor:pointer}
+/* form page */
+.form-page{display:none}
+.form-container{max-width:900px;margin:10px auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.form-row label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.form-row input, .form-row select, .form-row textarea{width:100%;padding:8px;border:1px solid #d7e7e7;border-radius:6px}
+.file-preview{height:160px;background:#f7f7f9;border:1px dashed #cfd8d8;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.submit-row{display:flex;justify-content:flex-end;margin-top:12px;gap:8px}
+.btn{padding:10px 14px;border-radius:10px;border:0;cursor:pointer}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.ghost{background:transparent;border:1px solid #cfe6e6}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center}
+.modal .card{background:#fff;padding:16px;border-radius:8px;max-width:920px;max-height:80vh;overflow:auto}
+.close-x{background:#eee;border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+/* face scan look */
+.face-scan{width:160px;height:160px;border-radius:12px;border:3px dashed #cfe6e6;display:flex;align-items:center;justify-content:center;position:relative}
+.face-scan .scan-btn{position:absolute;bottom:8px;right:8px;padding:6px 8px;border-radius:8px;font-weight:700;background:#0b4b4b;color:#fff;border:0}
+.face-status-panel{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);max-width:360px}
+.face-actions{display:flex;gap:8px;flex-wrap:wrap}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600}
+.status-error{background:#ffecec;color:#9b2b2b}
+.status-idle{background:#fff7e6;color:#7a5900}
+.status-ok{background:#e9fff1;color:#166b3d}
+.scan-anim{position:absolute;inset:0;border-radius:12px;pointer-events:none}
+.scan-bar{position:absolute;left:0;right:0;height:6px;background:linear-gradient(90deg, rgba(15,97,97,.1), rgba(15,97,97,.8));top:0;transform:translateY(-100%)}
+.scan-running .scan-bar{animation:scan 2s linear infinite}
+@keyframes scan{0%{transform:translateY(-100%)}50%{transform:translateY(100%)}100%{transform:translateY(-100%)}}
+/* responsive */
+@media (max-width:980px){.left-panel{display:none}.main{padding:18px}}
+</style>
+</head>
+<body>
+<div class="left-panel">
+    <div class="back">←</div>
+    <h1>TALABUKAS</h1>
+    <p>Financial Cooperatives</p>
+</div>
+
+<div class="main">
+    <div class="header">
+        <div class="logo-icon">TB</div>
+        <div class="title">TalaBukas Financial Cooperative</div>
+        <div class="controls">
+            <div class="search">
+                <input id="searchInput" placeholder="Search members by name, ID, contact..." />
+                <button id="searchBtn" class="icon-btn">🔍</button>
+            </div>
+            <button id="sortBtn" class="small-btn">Sort</button>
+            <button id="openFormBtn" class="add-btn">➕ Register</button>
+        </div>
+    </div>
+
+    <!-- MEMBER LIST -->
+    <div class="table-card" id="listCard">
+        <table class="member-table" aria-label="Members table">
+            <thead>
+                <tr>
+                    <th>Member ID</th>
+                    <th>Last Name</th>
+                    <th>First Name</th>
+                    <th>Gender</th>
+                    <th>Contact</th>
+                    <th>Valid ID</th>
+                </tr>
+            </thead>
+            <tbody id="membersBody"></tbody>
+        </table>
+    </div>
+
+    <!-- FORM PAGE (hidden by default) -->
+    <div class="form-page" id="formPage">
+        <div class="form-container">
+            <h2>Membership Form</h2>
+            <form id="regForm">
+                <div class="form-grid">
+                    <div class="form-row"><label>Last Name</label><input name="lastName" required></div>
+                    <div class="form-row"><label>First Name</label><input name="firstName" required></div>
+                    <div class="form-row"><label>Middle Name</label><input name="middleName"></div>
+                    <div class="form-row"><label>Suffix</label><select name="suffix"><option value="">None</option><option>Jr.</option><option>Sr.</option><option>II</option></select></div>
+                    <div class="form-row"><label>Gender</label><select name="gender"><option>Male</option><option>Female</option></select></div>
+                    <div class="form-row"><label>Date of Birth</label><input type="date" name="dob"></div>
+                    <div class="form-row full"><label>Address</label><input name="address"></div>
+                    <div class="form-row"><label>Contact Number</label><input name="contact"></div>
+                    <div class="form-row"><label>Email Address</label><input type="email" name="email"></div>
+                    <div class="form-row"><label>Source of Income</label><select name="sourceIncome"><option>Employment</option><option>Business</option><option>Pension</option><option>Other</option></select></div>
+                    <div class="form-row"><label>Monthly Income</label><input name="monthlyIncome"></div>
+                    <div class="form-row"><label>Type of Valid ID</label><select name="idType"><option>National ID</option><option>Driver's License</option><option>Passport</option><option>UMID</option></select></div>
+                    <div class="form-row"><label>ID Number</label><input name="idNumber"></div>
+
+                    <div class="form-row full">
+                        <label>Photo of your Valid ID (jpg / png)</label>
+                        <div style="display:flex;gap:10px;align-items:center">
+                            <input id="idFileInput" type="file" accept="image/*" />
+                            <button type="button" id="previewBtn" class="btn ghost">Preview</button>
+                            <div id="filePreview" class="file-preview">No file selected</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Verify with Face Recognition</label>
+                        <div style="display:flex;gap:12px;align-items:center">
+                            <div class="face-scan" id="faceBox">
+                                <div class="scan-anim"><div class="scan-bar"></div></div>
+                                <div style="font-size:28px;opacity:.6">🧑</div>
+                                <button type="button" id="faceScanBtn" class="scan-btn">SCAN</button>
+                            </div>
+                            <div class="face-status-panel">
+                                <div><strong>Status:</strong> <span id="faceStatusPill" class="status-pill status-error">ID photo required</span></div>
+                                <div id="faceStatusText">Upload a valid ID image, then tap the scan button to open the face verification page.</div>
+                                <div class="face-actions">
+                                    <button type="button" id="resetFaceVerify" class="btn ghost">Reset Verification</button>
+                                </div>
+                                <small>Face verification runs on a dedicated page that compares the uploaded ID photo with your live camera feed.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row full" style="display:flex;justify-content:flex-end">
+                        <button type="button" id="cancelForm" class="btn">Cancel</button>
+                        <button type="submit" class="btn primary">Submit</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<!-- modals -->
+<div class="modal" id="viewModal" role="dialog" aria-hidden="true">
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <strong id="modalTitle">Member Details</strong>
+            <div class="close-x" id="closeModal">✕</div>
+        </div>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+// --- data layer (localStorage) ---
+const STORAGE_KEY = 'talabukas_members_v1';
+let members = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+// seed sample if empty
+if(!members.length){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(members));
+}
+
+// --- UI references ---
+const membersBody = document.getElementById('membersBody');
+const searchInput = document.getElementById('searchInput');
+const openFormBtn = document.getElementById('openFormBtn');
+const formPage = document.getElementById('formPage');
+const listCard = document.getElementById('listCard');
+const regForm = document.getElementById('regForm');
+const viewModal = document.getElementById('viewModal');
+const modalBody = document.getElementById('modalBody');
+const modalTitle = document.getElementById('modalTitle');
+const closeModal = document.getElementById('closeModal');
+const idFileInput = document.getElementById('idFileInput');
+const filePreview = document.getElementById('filePreview');
+const previewBtn = document.getElementById('previewBtn');
+const faceScanBtn = document.getElementById('faceScanBtn');
+const faceBox = document.getElementById('faceBox');
+const faceStatusPill = document.getElementById('faceStatusPill');
+const faceStatusText = document.getElementById('faceStatusText');
+const resetFaceVerify = document.getElementById('resetFaceVerify');
+const cancelForm = document.getElementById('cancelForm');
+const sortBtn = document.getElementById('sortBtn');
+
+// --- helpers ---
+function renderMembers(list){
+    membersBody.innerHTML='';
+    list.forEach(m=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><span class="link-like" data-id="${m.id}">${m.id}</span></td>
+            <td>${m.last}</td>
+            <td>${m.first}</td>
+            <td>${m.gender}</td>
+            <td>${m.contact}</td>
+            <td>${m.validIdUrl?'<span class="link-like view-id" data-id="'+m.id+'">Open</span>':'Open'}</td>
+        `;
+        membersBody.appendChild(tr);
+    });
+}
+
+function saveMembers(){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(members));
+}
+
+function generateMemberId(){
+    const next = 123459 + members.length;
+    return 'TBFC-'+next;
+}
+
+// initial render
+renderMembers(members);
+
+// search
+searchInput.addEventListener('input', ()=>{
+    const q = searchInput.value.trim().toLowerCase();
+    if(!q){ renderMembers(members); return }
+    const filtered = members.filter(m=>Object.values(m).join(' ').toLowerCase().includes(q));
+    renderMembers(filtered);
+});
+
+// sort toggle (by last name)
+let sortAsc = true;
+sortBtn.addEventListener('click', ()=>{
+    members.sort((a,b)=> (a.last||'').localeCompare(b.last||'') * (sortAsc?1:-1));
+    sortAsc = !sortAsc; renderMembers(members); saveMembers();
+});
+
+// open form
+openFormBtn.addEventListener('click', ()=>{
+    listCard.style.display='none'; formPage.style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+});
+
+cancelForm.addEventListener('click', ()=>{formPage.style.display='none'; listCard.style.display='block'; regForm.reset(); idFileInput.value=''; resetFaceWorkflow();});
+
+// --- face verification storage keys ---
+const FACE_PHOTO_KEY = 'talabukas_pending_id_photo';
+const FACE_VERIFY_KEY = 'talabukas_face_verification';
+
+let currentIdSignature = '';
+let currentIdDataUrl = '';
+
+function resetFaceWorkflow(){
+    currentIdSignature = '';
+    currentIdDataUrl = '';
+    localStorage.removeItem(FACE_PHOTO_KEY);
+    localStorage.removeItem(FACE_VERIFY_KEY);
+    filePreview.innerHTML = 'No file selected';
+    updateFaceStatus();
+}
+
+function getFaceVerificationRecord(){
+    const raw = localStorage.getItem(FACE_VERIFY_KEY);
+    if(!raw) return null;
+    try { return JSON.parse(raw); } catch (err) { console.warn('Invalid verification record', err); return null; }
+}
+
+function updateFaceStatus(){
+    const record = getFaceVerificationRecord();
+    if(!currentIdSignature){
+        faceStatusPill.textContent = 'ID photo required';
+        faceStatusPill.className = 'status-pill status-error';
+        faceStatusText.textContent = 'Upload your valid ID before launching the face verification page.';
+        return;
+    }
+    if(!record){
+        faceStatusPill.textContent = 'Pending verification';
+        faceStatusPill.className = 'status-pill status-idle';
+        faceStatusText.textContent = 'Tap the SCAN button to open the face verification page.';
+        return;
+    }
+    if(record.photoSignature && record.photoSignature !== currentIdSignature){
+        faceStatusPill.textContent = 'Re-verify required';
+        faceStatusPill.className = 'status-pill status-error';
+        faceStatusText.textContent = 'The ID photo changed. Run verification again.';
+        return;
+    }
+    if(record.verified){
+        faceStatusPill.textContent = 'Verified';
+        faceStatusPill.className = 'status-pill status-ok';
+        const when = record.verifiedAt ? new Date(record.verifiedAt).toLocaleString() : 'recently';
+        faceStatusText.textContent = `Face verified on ${when}. You can now submit the form.`;
+    } else {
+        faceStatusPill.textContent = 'Pending verification';
+        faceStatusPill.className = 'status-pill status-idle';
+        faceStatusText.textContent = 'Tap the SCAN button to complete verification.';
+    }
+}
+
+async function fileToDataUrl(file){
+    return await new Promise((resolve, reject)=>{
+        const reader = new FileReader();
+        reader.onload = ()=> resolve(reader.result);
+        reader.onerror = ()=> reject(reader.error || new Error('Failed to read file'));
+        reader.readAsDataURL(file);
+    });
+}
+
+async function computeSignature(dataUrl){
+    if(window.crypto && window.crypto.subtle && window.TextEncoder){
+        const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(dataUrl));
+        return Array.from(new Uint8Array(buffer)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    return btoa(dataUrl).slice(0,64);
+}
+
+// preview file using device file manager (native file picker)
+idFileInput.addEventListener('change', async ()=>{
+    const f = idFileInput.files[0];
+    if(!f){
+        resetFaceWorkflow();
+        return;
+    }
+    const url = URL.createObjectURL(f);
+    filePreview.innerHTML = `<img src="${url}" style="max-width:100%;max-height:150px;border-radius:6px">`;
+    try{
+        const dataUrl = await fileToDataUrl(f);
+        currentIdDataUrl = dataUrl;
+        currentIdSignature = await computeSignature(dataUrl);
+        localStorage.setItem(FACE_PHOTO_KEY, JSON.stringify({dataUrl, signature: currentIdSignature, updatedAt: Date.now()}));
+        const record = getFaceVerificationRecord();
+        if(record && record.photoSignature !== currentIdSignature){
+            localStorage.removeItem(FACE_VERIFY_KEY);
+        }
+    }catch(err){
+        console.error('Failed to capture ID preview', err);
+        resetFaceWorkflow();
+        return;
+    }
+    updateFaceStatus();
+});
+previewBtn.addEventListener('click', ()=> idFileInput.click());
+
+resetFaceVerify.addEventListener('click', ()=>{
+    localStorage.removeItem(FACE_VERIFY_KEY);
+    updateFaceStatus();
+    alert('Face verification status cleared. Please run the scan again.');
+});
+
+// monitor verification updates coming from the dedicated face verification page
+window.addEventListener('storage', (event)=>{
+    if(event.key === FACE_VERIFY_KEY){
+        updateFaceStatus();
+    }
+});
+window.addEventListener('focus', updateFaceStatus);
+
+// open the dedicated face verification page
+faceScanBtn.addEventListener('click', ()=>{
+    if(!currentIdSignature){
+        alert('Please upload a clear photo of your valid ID before running face verification.');
+        return;
+    }
+    faceBox.classList.add('scan-running');
+    setTimeout(()=> faceBox.classList.remove('scan-running'), 600);
+    window.open('face-verification.html', '_blank');
+});
+
+// initialize status on load
+updateFaceStatus();
+
+// submit form -> add new member and go back to list
+regForm.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    if(!currentIdSignature){
+        alert('Please upload a valid ID image before submitting the form.');
+        return;
+    }
+    const verificationRecord = getFaceVerificationRecord();
+    if(!verificationRecord || !verificationRecord.verified || verificationRecord.photoSignature !== currentIdSignature){
+        alert('Face verification has not been completed for the current ID. Click the SCAN button and finish verification first.');
+        return;
+    }
+    const fd = new FormData(regForm);
+    const newMember = {
+        id: generateMemberId(),
+        last: fd.get('lastName') || '',
+        first: fd.get('firstName') || '',
+        middle: fd.get('middleName') || '',
+        suffix: fd.get('suffix') || '',
+        gender: fd.get('gender') || '',
+        dob: fd.get('dob') || '',
+        address: fd.get('address') || '',
+        contact: fd.get('contact') || '',
+        email: fd.get('email') || '',
+        sourceIncome: fd.get('sourceIncome') || '',
+        monthlyIncome: fd.get('monthlyIncome') || '',
+        idType: fd.get('idType') || '',
+        idNumber: fd.get('idNumber') || '',
+        faceVerified: true,
+        faceVerifiedAt: verificationRecord.verifiedAt || Date.now()
+    };
+
+    // handle file upload (keep object URL for demo)
+    const file = idFileInput.files[0];
+    if(file){
+        const url = URL.createObjectURL(file);
+        newMember.validIdUrl = url; // in production upload to server
+    } else {
+        newMember.validIdUrl = '';
+    }
+
+    members.unshift(newMember);
+    saveMembers();
+    renderMembers(members);
+    // go back to list
+    regForm.reset(); idFileInput.value='';
+    resetFaceWorkflow();
+    formPage.style.display='none'; listCard.style.display='block';
+    alert('Member registered and added to the list.');
+});
+
+// delegate clicks on member id and open id
+membersBody.addEventListener('click', (ev)=>{
+    const target = ev.target;
+    if(target.matches('.link-like')){
+        const mid = target.dataset.id;
+        const member = members.find(m=>m.id===mid);
+        if(member){
+            showMemberModal(member);
+        }
+    }
+    if(target.matches('.view-id')){
+        const mid = target.dataset.id;
+        const member = members.find(m=>m.id===mid);
+        if(member){
+            showIdModal(member);
+        }
+    }
+});
+
+function showMemberModal(member){
+    modalTitle.innerText = 'Member — '+member.id;
+    modalBody.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><strong>Name</strong><div>${member.last}, ${member.first} ${member.middle||''} ${member.suffix||''}</div></div>
+            <div><strong>Gender</strong><div>${member.gender||''}</div></div>
+            <div><strong>Contact</strong><div>${member.contact||''}</div></div>
+            <div><strong>Email</strong><div>${member.email||''}</div></div>
+            <div style="grid-column:1/-1"><strong>Address</strong><div>${member.address||''}</div></div>
+            <div style="grid-column:1/-1"><strong>Valid ID</strong><div>${member.validIdUrl?'<button class="btn" id="showIdBtn">View ID</button>':'No ID uploaded'}</div></div>
+        </div>
+    `;
+    viewModal.style.display='flex'; viewModal.setAttribute('aria-hidden','false');
+    // attach view id handler
+    const showIdBtn = document.getElementById('showIdBtn');
+    if(showIdBtn){ showIdBtn.addEventListener('click', ()=> showIdModal(member)); }
+}
+function showIdModal(member){
+    modalTitle.innerText = member.id + ' — Valid ID';
+    modalBody.innerHTML = member.validIdUrl?(`<div style=\"text-align:center\"><img src=\"${member.validIdUrl}\" style=\"max-width:100%;max-height:70vh;border-radius:8px\"></div>`):'<div>No ID available</div>';
+    viewModal.style.display='flex'; viewModal.setAttribute('aria-hidden','false');
+}
+
+closeModal.addEventListener('click', ()=>{viewModal.style.display='none'; viewModal.setAttribute('aria-hidden','true');});
+viewModal.addEventListener('click',(e)=>{ if(e.target===viewModal) { viewModal.style.display='none'; viewModal.setAttribute('aria-hidden','true'); } });
+
+</script>
+</body>
+</html>

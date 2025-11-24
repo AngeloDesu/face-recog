@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Sign Up | Forgot Password</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap">
+</head>
+
+<body>
+    <div class="main-container">
+        <div class="form-container">
+
+            <!-- LOGIN FORM -->
+            <div id="login-form">
+                <h2>Login</h2>
+
+                <div class="input-field">
+                    <div class="icon person"></div>
+                    <input type="text" id="login-username" placeholder="Username/Email">
+                </div>
+
+                <div class="input-field">
+                    <div class="icon lock-outline"></div>
+                    <input type="password" id="login-password" placeholder="Password">
+                </div>
+
+                <button class="button" onclick="login()">LOG IN</button>
+
+                <div class="links">
+                    <a href="#" onclick="showSignUp()">Sign Up</a>
+                    <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+                </div>
+
+                <div id="login-error" class="error-message"></div>
+            </div>
+
+            <!-- SIGN UP FORM -->
+            <div id="signup-form">
+                <h2>Sign Up</h2>
+
+                <div class="input-field">
+                    <div class="icon person"></div>
+                    <input type="text" id="signup-username" placeholder="Username/Email">
+                    <div id="signup-username-error" class="error-message"></div>
+                </div>
+
+                <div class="input-field">
+                    <div class="icon lock-outline"></div>
+                    <input type="password" id="signup-password" placeholder="Password">
+                    <div id="signup-password-error" class="error-message"></div>
+                </div>
+
+                <div class="input-field">
+                    <div class="icon lock-outline"></div>
+                    <input type="password" id="signup-confirm-password" placeholder="Confirm Password">
+                    <div id="signup-confirm-password-error" class="error-message"></div>
+                </div>
+
+                <button class="button" onclick="signUp()">SIGN UP</button>
+
+                <div class="form-switch" onclick="showLogin()">Already have an account? Log In</div>
+            </div>
+
+            <!-- FORGOT PASSWORD FORM -->
+            <div id="forgot-password-form">
+                <h2>Reset Password</h2>
+
+                <div class="input-field">
+                    <div class="icon email"></div>
+                    <input type="text" id="fp-email" placeholder="Enter Email">
+                    <div id="fp-email-error" class="error-message"></div>
+                </div>
+
+                <div class="input-field">
+                    <div class="icon lock-outline"></div>
+                    <input type="password" id="fp-new-password" placeholder="New Password">
+                    <div id="fp-new-password-error" class="error-message"></div>
+                </div>
+
+                <div class="input-field">
+                    <div class="icon lock-outline"></div>
+                    <input type="password" id="fp-confirm-password" placeholder="Confirm Password">
+                    <div id="fp-confirm-password-error" class="error-message"></div>
+                </div>
+
+                <button class="button" onclick="resetPassword()">RESET PASSWORD</button>
+
+                <div class="form-switch" onclick="showLogin()">Back to Login</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TalaBukas — Statistics</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", sans-serif;
+        background: #f0f6ff;
+    }
+
+    .container {
+        padding: 40px 60px;
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    /* BACK BUTTON */
+    .back-btn {
+        display: inline-block;
+        padding: 12px 18px;
+        margin-bottom: 25px;
+        background: #0a3d62;
+        color: white;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: 600;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+        transition: 0.2s;
+    }
+    .back-btn:hover { background: #062b44; }
+
+    h1 {
+        text-align: center;
+        font-size: 30px;
+        font-weight: 700;
+        margin-bottom: 40px;
+    }
+
+    /* SUMMARY GRID */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 28px;
+        margin-bottom: 50px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px 30px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        border: 1px solid #d9e4ff;
+    }
+
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
+        background: #e8f0ff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .card-content {
+        flex: 1;
+    }
+
+    .card-title {
+        font-size: 17px;
+        font-weight: 600;
+        opacity: 0.8;
+        margin-bottom: 5px;
+    }
+
+    .card-value {
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+    /* TABLE */
+    .table-box {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        border: 1px solid #d9e4ff;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        font-size: 16px;
+    }
+
+    th {
+        background: #0a3d62;
+        color: white;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    td {
+        padding: 14px;
+        border-bottom: 1px solid #cbd5e1;
+        font-size: 15px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Back -->
+    <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+
+    <h1>TalaBukas Financial Cooperative – Statistics</h1>
+
+    <!-- SUMMARY CARDS -->
+    <div class="stats-grid">
+
+        <!-- TOTAL MEMBERS -->
+        <div class="card">
+            <div class="icon-box">
+                <!-- Users Icon -->
+                <svg width="30" height="30" fill="#0a3d62">
+                    <path d="M16 14c3.3 0 6-2.7 6-6s-2.7-6-6-6-6 2.7-6 6 2.7 6 6 6zm0 4c-4.4 0-12 2.2-12 6.6V28h24v-3.4c0-4.4-7.6-6.6-12-6.6z"/>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="card-title">Total Members</div>
+                <div class="card-value" id="totalMembers">0</div>
+            </div>
+        </div>
+
+        <!-- LOAN RELEASED -->
+        <div class="card">
+            <div class="icon-box">
+                <!-- Loan Icon -->
+                <svg width="30" height="30" fill="#0a3d62">
+                    <path d="M4 12h16v10H4z"/>
+                    <path d="M20 2H8v6h12z"/>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="card-title">Total Loan Released</div>
+                <div class="card-value" id="totalLoanReleased">₱0</div>
+            </div>
+        </div>
+
+        <!-- AMOUNT COLLECTED -->
+        <div class="card">
+            <div class="icon-box">
+                <!-- Money Icon -->
+                <svg width="30" height="30" fill="#0a3d62">
+                    <path d="M2 6h26v16H2z"/>
+                    <circle cx="15" cy="14" r="4" fill="white"/>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="card-title">Total Amount Collected</div>
+                <div class="card-value" id="totalCollected">₱0</div>
+            </div>
+        </div>
+
+        <!-- OUTSTANDING -->
+        <div class="card">
+            <div class="icon-box">
+                <!-- Document Icon -->
+                <svg width="30" height="30" fill="#0a3d62">
+                    <path d="M6 2h12l6 6v18H6z"/>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="card-title">Total Outstanding</div>
+                <div class="card-value" id="totalOutstanding">₱0</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MONTHLY TABLE -->
+    <div class="table-box">
+
+        <h2 style="text-align:center; font-weight:700;">Monthly Loan & Payment Summary</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Loan Released</th>
+                    <th>Payment Collected</th>
+                    <th>Outstanding</th>
+                </tr>
+            </thead>
+            <tbody id="monthlyTable"></tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+const MEMBERS_KEY = 'talabukas_members_v1';
+const LOANS_KEY = 'talabukas_loans_v1';
+
+const members = JSON.parse(localStorage.getItem(MEMBERS_KEY) || '[]');
+const rawLoans = JSON.parse(localStorage.getItem(LOANS_KEY) || '[]');
+
+function formattedPeso(value){
+    return '₱' + Number(value || 0).toLocaleString(undefined, {minimumFractionDigits:0, maximumFractionDigits:2});
+}
+
+function computeDefaultDueDate(startDateStr, termMonths){
+    if(!startDateStr) return '';
+    const base = new Date(startDateStr + 'T00:00:00');
+    if(isNaN(base)) return '';
+    base.setMonth(base.getMonth() + (termMonths || 1));
+    return base.toISOString().slice(0,10);
+}
+
+function normalizeLoan(loan){
+    const amount = Number(loan.amount || 0);
+    const term = Number(loan.paymentTerm || 0);
+    const rate = Number(loan.interestRate || 0);
+    if(!loan.total || !loan.monthly){
+        const total = amount * (1 + (rate/100) * (term/12));
+        const monthly = term ? total / (term || 1) : total;
+        loan.total = Number(total.toFixed(2));
+        loan.monthly = Number(monthly.toFixed(2));
+    }
+    if(!loan.dateApplied){
+        loan.dateApplied = new Date().toISOString().slice(0,10);
+    }
+    loan.dueDate = loan.dueDate || loan.datePayment || computeDefaultDueDate(loan.dateApplied, term);
+    return loan;
+}
+
+const loans = rawLoans.map(normalizeLoan);
+
+const totalMembers = members.length;
+const totalLoanReleased = loans.reduce((sum, loan) => sum + Number(loan.total || loan.amount || 0), 0);
+const totalCollected = loans.reduce((sum, loan) => sum + Number(loan.paidAmount || 0), 0);
+const totalOutstanding = loans.reduce((sum, loan) => {
+    const paid = Number(loan.paidAmount || 0);
+    const total = Number(loan.total || loan.amount || 0);
+    return sum + Math.max(0, total - paid);
+}, 0);
+
+document.getElementById('totalMembers').textContent = totalMembers;
+document.getElementById('totalLoanReleased').textContent = formattedPeso(totalLoanReleased);
+document.getElementById('totalCollected').textContent = formattedPeso(totalCollected);
+document.getElementById('totalOutstanding').textContent = formattedPeso(totalOutstanding);
+
+const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const currentYear = new Date().getFullYear();
+const monthlySummary = Array.from({length:12}, ()=>({released:0,collected:0,outstanding:0}));
+
+loans.forEach(loan => {
+    const appliedDate = new Date(loan.dateApplied || loan.createdAt || '');
+    if(!isNaN(appliedDate) && appliedDate.getFullYear() === currentYear){
+        monthlySummary[appliedDate.getMonth()].released += Number(loan.total || loan.amount || 0);
+    }
+    if(loan.paid && loan.paidOn){
+        const paidDate = new Date(loan.paidOn);
+        if(!isNaN(paidDate) && paidDate.getFullYear() === currentYear){
+            monthlySummary[paidDate.getMonth()].collected += Number(loan.paidAmount || 0);
+        }
+    }
+});
+
+let runningOutstanding = 0;
+monthlySummary.forEach(month => {
+    runningOutstanding += month.released - month.collected;
+    month.outstanding = runningOutstanding;
+});
+
+document.getElementById('monthlyTable').innerHTML = months.map((label, idx) => `
+    <tr>
+        <td>${label}</td>
+        <td>${formattedPeso(monthlySummary[idx].released)}</td>
+        <td>${formattedPeso(monthlySummary[idx].collected)}</td>
+        <td>${formattedPeso(monthlySummary[idx].outstanding)}</td>
+    </tr>
+`).join('');
+</script>
+
+</body>
+</html>

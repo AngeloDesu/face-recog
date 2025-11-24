@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TalaBukas — Face Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+    --blue:#045c89;
+    --blue-dark:#023553;
+    --muted:#5d6a7a;
+    --card:#ffffff;
+    --bg:#f3f6fb;
+}
+*{box-sizing:border-box;font-family:'Inter',sans-serif}
+body{margin:0;background:var(--bg);min-height:100vh;color:#12202f}
+.page{max-width:960px;margin:0 auto;padding:24px}
+.hero{background:linear-gradient(120deg,var(--blue-dark),var(--blue));color:#fff;border-radius:20px;padding:18px 24px;display:flex;align-items:center;gap:16px;box-shadow:0 12px 35px rgba(4,60,102,.35)}
+.hero button{border:none;background:rgba(255,255,255,.15);color:#fff;width:42px;height:42px;border-radius:50%;font-size:22px;cursor:pointer}
+.hero h1{margin:0;font-weight:600;font-size:26px;letter-spacing:1px}
+.content-card{margin-top:24px;background:var(--card);border-radius:18px;padding:28px;box-shadow:0 24px 60px rgba(6,28,48,.08)}
+.instructions{text-align:center;font-size:18px;color:var(--muted);margin-bottom:20px}
+.scanner-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.circle-frame{width:280px;height:280px;border-radius:50%;background:#d6dde6;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 20px rgba(0,0,0,.08);border:8px solid #eef2f7}
+.circle-frame video{width:100%;height:100%;object-fit:cover;display:block}
+.video-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;color:#7e8a9b}
+.status-text{font-size:14px;color:var(--muted)}
+.primary-action{margin-top:10px;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 32px;border-radius:999px;border:none;font-weight:600;font-size:16px;cursor:pointer;transition:.2s}
+.btn.primary{background:#0380b8;color:#fff}
+.btn.primary:disabled{opacity:.55;cursor:not-allowed}
+.btn.secondary{background:#f0f6fb;color:#03679b;border:1px solid rgba(3,103,155,.2);font-size:14px;padding:8px 18px;border-radius:12px}
+.secondary-actions{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.result-pill{display:none;margin-top:14px;padding:6px 18px;border-radius:999px;font-weight:600;font-size:14px}
+.result-ok{background:#e9fff1;color:#166b3d}
+.result-bad{background:#ffecec;color:#a93131}
+.id-panel{margin-top:28px;background:#f6fbff;border:1px dashed #c3d4e4;border-radius:16px;padding:20px;text-align:center}
+.id-panel h2{margin:0 0 8px;font-size:18px;color:#0b2d45}
+.id-preview{width:100%;max-width:320px;max-height:220px;margin:0 auto 12px;border-radius:12px;border:1px solid rgba(3,63,99,.15);object-fit:contain;background:#fff}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="page">
+    <header class="hero">
+        <button id="backButton">←</button>
+        <h1>Face Recognition</h1>
+    </header>
+
+    <section class="content-card">
+        <p class="instructions">Face recognition in progress — kindly blink or move slightly to confirm identity.</p>
+        <div class="scanner-wrap">
+            <div class="circle-frame">
+                <video id="liveVideo" autoplay muted playsinline></video>
+                <div class="video-placeholder" id="videoPlaceholder">Camera preview</div>
+            </div>
+            <div class="status-text" id="cameraStatus">Camera idle.</div>
+            <div class="primary-action">
+                <button class="btn primary" id="scanBtn">SCAN</button>
+            </div>
+            <div id="matchResult" class="result-pill"></div>
+            <div class="secondary-actions">
+                <button class="btn secondary" id="startCameraBtn">Start Camera</button>
+                <button class="btn secondary" id="stopCameraBtn">Stop Camera</button>
+                <button class="btn secondary" id="refreshIdBtn">Reload ID</button>
+                <button class="btn secondary" id="uploadIdBtn">Upload ID Photo</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="id-panel">
+        <h2>Reference ID</h2>
+        <img id="idPreview" class="id-preview" alt="ID preview" src="" style="display:none">
+        <div id="idStatus" class="status-text" style="margin-bottom:10px">Waiting for ID photo from the registration form…</div>
+        <div class="note">Ensure the same ID photo is attached in the registration form before submitting.</div>
+        <input type="file" id="idFileInput" accept="image/*" hidden>
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+const FACE_PHOTO_KEY = 'talabukas_pending_id_photo';
+const FACE_VERIFY_KEY = 'talabukas_face_verification';
+const THRESHOLD = 0.45;
+
+const idPreview = document.getElementById('idPreview');
+const idStatus = document.getElementById('idStatus');
+const refreshIdBtn = document.getElementById('refreshIdBtn');
+const uploadIdBtn = document.getElementById('uploadIdBtn');
+const idFileInput = document.getElementById('idFileInput');
+const liveVideo = document.getElementById('liveVideo');
+const videoPlaceholder = document.getElementById('videoPlaceholder');
+const startCameraBtn = document.getElementById('startCameraBtn');
+const stopCameraBtn = document.getElementById('stopCameraBtn');
+const scanBtn = document.getElementById('scanBtn');
+const cameraStatus = document.getElementById('cameraStatus');
+const matchResult = document.getElementById('matchResult');
+const backBtn = document.getElementById('backButton');
+
+let modelsLoaded = false;
+let idDescriptor = null;
+let idPhotoData = null;
+let cameraStream = null;
+
+async function loadModels() {
+    if (modelsLoaded) return;
+
+    cameraStatus.textContent = 'Loading face-recognition models…';
+
+    const MODEL_URL = "https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights";
+
+    await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+    ]);
+
+    modelsLoaded = true;
+    cameraStatus.textContent = 'Models ready.';
+}
+
+
+function setMatchResult(text, ok){
+    matchResult.style.display = 'inline-flex';
+    matchResult.textContent = text;
+    matchResult.className = 'result-pill ' + (ok ? 'result-ok' : 'result-bad');
+}
+
+async function ensureIdDescriptor(){
+    if(idDescriptor) return idDescriptor;
+
+    const img = await faceapi.fetchImage(idPhotoData.dataUrl);
+
+    // ⭐ FIX #1 APPLIED HERE
+    const detection = await faceapi
+        .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions())
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+
+    if(!detection) throw new Error("No face detected on ID photo.");
+
+    idDescriptor = detection.descriptor;
+    return idDescriptor;
+}
+
+function loadIdFromStorage(){
+    const raw = localStorage.getItem(FACE_PHOTO_KEY);
+    if(!raw){
+        idPhotoData = null;
+        idDescriptor = null;
+        idPreview.style.display = 'none';
+        idStatus.textContent = 'No ID photo found. Upload from the registration form first.';
+        return;
+    }
+    try{
+        idPhotoData = JSON.parse(raw);
+        idDescriptor = null;
+        idPreview.src = idPhotoData.dataUrl;
+        idPreview.style.display = 'block';
+        idStatus.textContent = 'ID photo loaded. You can proceed with scanning.';
+    }catch(err){
+        console.error('Failed to parse ID photo payload', err);
+        idStatus.textContent = 'Could not read the stored ID photo.';
+    }
+}
+
+async function handleIdUpload(file){
+    if(!file) return;
+    const dataUrl = await new Promise((resolve,reject)=>{
+        const reader = new FileReader();
+        reader.onload = ()=> resolve(reader.result);
+        reader.onerror = ()=> reject(reader.error);
+        reader.readAsDataURL(file);
+    });
+    idPhotoData = {dataUrl, signature: await computeSignature(dataUrl), updatedAt: Date.now()};
+    localStorage.setItem(FACE_PHOTO_KEY, JSON.stringify(idPhotoData));
+    localStorage.removeItem(FACE_VERIFY_KEY); // force re-verification for new ID photo
+    idDescriptor = null;
+    idPreview.src = dataUrl;
+    idPreview.style.display = 'block';
+    idStatus.textContent = 'New ID photo uploaded. Return to the form to attach the same file.';
+}
+
+async function computeSignature(dataUrl){
+    if(window.crypto && window.crypto.subtle && window.TextEncoder){
+        const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(dataUrl));
+        return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    return btoa(dataUrl).slice(0,64);
+}
+
+async function startCamera(){
+    if(cameraStream) return;
+    cameraStatus.textContent = 'Requesting camera access…';
+    cameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+    liveVideo.srcObject = cameraStream;
+    videoPlaceholder.style.display = 'none';
+    cameraStatus.textContent = 'Camera ready. Align your face inside the frame.';
+}
+
+function stopCamera(){
+    if(cameraStream){
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+    liveVideo.srcObject = null;
+    videoPlaceholder.style.display = 'flex';
+    cameraStatus.textContent = 'Camera stopped.';
+}
+
+async function runScan() {
+    if (!idPhotoData) {
+        alert('Load an ID photo first.');
+        return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Camera API is not available in this browser.');
+        return;
+    }
+
+    scanBtn.disabled = true;
+    scanBtn.textContent = 'Scanning…';
+    matchResult.style.display = 'none';
+
+    try {
+        await startCamera();
+        await loadModels();
+        await ensureIdDescriptor();
+
+        // let the camera stabilize
+        await new Promise(resolve => setTimeout(resolve, 800));
+
+        // ⭐ FIX #1 — FULL FACE PIPELINE
+        const detection = await faceapi
+            .detectSingleFace(liveVideo, new faceapi.TinyFaceDetectorOptions())
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+
+        if (!detection) {
+            setMatchResult('No face detected. Try again.', false);
+            return;
+        }
+
+        const distance = faceapi.euclideanDistance(idDescriptor, detection.descriptor);
+        const match = distance < THRESHOLD;
+
+        if (match) {
+            localStorage.setItem(FACE_VERIFY_KEY, JSON.stringify({
+                verified: true,
+                verifiedAt: Date.now(),
+                matchScore: Number((1 - distance).toFixed(3)),
+                photoSignature: idPhotoData.signature || null
+            }));
+
+            setMatchResult(`Match successful (score ${(1 - distance).toFixed(2)})`, true);
+            cameraStatus.textContent = 'Match stored. Return to the form to submit.';
+
+        } else {
+            localStorage.setItem(FACE_VERIFY_KEY, JSON.stringify({
+                verified: false,
+                verifiedAt: Date.now(),
+                photoSignature: idPhotoData.signature || null,
+                matchScore: Number((1 - distance).toFixed(3))
+            }));
+
+            setMatchResult(`Faces did not match (distance ${distance.toFixed(2)})`, false);
+            cameraStatus.textContent = 'Mismatch detected. Please retry.';
+        }
+
+    } catch (err) {
+        console.error(err);
+        alert(err.message || 'Face scan failed.');
+    } finally {
+        scanBtn.disabled = false;
+        scanBtn.textContent = 'Scan & Match';
+    }
+}
+
+
+refreshIdBtn.addEventListener('click', loadIdFromStorage);
+uploadIdBtn.addEventListener('click', ()=> idFileInput.click());
+idFileInput.addEventListener('change', ()=> handleIdUpload(idFileInput.files[0]).catch(err=>{
+    console.error(err);
+    alert('Unable to load the selected ID photo.');
+}));
+
+startCameraBtn.addEventListener('click', ()=> startCamera().catch(err=>{
+    console.error(err);
+    alert('Camera access denied.');
+}));
+stopCameraBtn.addEventListener('click', stopCamera);
+scanBtn.addEventListener('click', ()=> runScan().finally(()=> stopCamera()));
+backBtn.addEventListener('click', ()=> window.close());
+
+loadIdFromStorage();
+</script>
+</body>
+</html>
+

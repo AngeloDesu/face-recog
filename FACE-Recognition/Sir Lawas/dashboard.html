@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - TalaBukas Coop</title>
+
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Holtwood+One+SC:wght@400&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Signika:wght@600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Mysuru:wght@600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Book+Basic:wght@700&display=swap" />
+
+    <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+
+    <header class="dashboard-header">
+        <div class="header-left">
+            <span id="current-date"></span>
+            <span id="current-time"></span>
+        </div>
+        <div class="header-center">
+            TalaBukas <br />Financial Cooperatives
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </header>
+
+    <main class="dashboard-main">
+        <div class="modules-container">
+           <div class="module-box" onclick="window.location.href='Loan Application Form.html'">
+                <div class="icon" style="background-image:url('https://cdn-icons-png.flaticon.com/512/744/744922.png')"></div>
+                <span class="label">Loan<br>Application</span>
+            </div>
+
+           <div class="module-box" onclick="window.location.href='Member Registration Form.html'">
+                <div class="icon" style="background-image:url('https://cdn-icons-png.flaticon.com/512/196/196561.png')"></div>
+                <span class="label">Registration</span>
+            </div>
+
+            <div class="module-box" onclick="window.location.href='Payment.html'">
+                <div class="icon" style="background-image:url('https://cdn-icons-png.flaticon.com/512/1828/1828817.png')"></div>
+                <span class="label">Payment</span>
+            </div>
+
+            <div class="module-box" onclick="window.location.href='statistics.html'">
+                <div class="icon" style="background-image:url('https://cdn-icons-png.flaticon.com/512/1828/1828665.png')"></div>
+                <span class="label">Statistics</span>
+            </div>
+        </div>
+
+        <blockquote class="quote">
+            "Cooperation is the thorough conviction that nobody can get there unless everybody gets there." – Virginia Burden
+        </blockquote>
+
+        <div class="dashboard-image"></div>
+    </main>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
